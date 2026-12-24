@@ -19,6 +19,7 @@ from core import __version__
 from core.audio import AudioManager
 from core.game_engine import BOARD_SIZE, GameEvent, SaveManager, SurviveGameEngine
 from core.i18n import t
+from core.lang_detect import resolve_language
 from core.tts import DesktopTTS
 from core.updater import check_for_updates, download_and_apply_update
 
@@ -32,7 +33,8 @@ class SurviveTheWildApp:
     def __init__(self, headless: bool = False) -> None:
         self.headless = headless
         self.saves = SaveManager()
-        self.lang = str(self.saves.data.get("language", "de"))
+        self.lang_pref = str(self.saves.data.get("language", "auto"))
+        self.lang = resolve_language(self.lang_pref)
         self.difficulty = str(self.saves.data.get("difficulty", "normal"))
         self.music_enabled = bool(self.saves.data.get("music", True))
 
@@ -87,7 +89,8 @@ class SurviveTheWildApp:
 
     def _toggle_language(self) -> None:
         self.lang = "en" if self.lang == "de" else "de"
-        self.saves.data["language"] = self.lang
+        self.lang_pref = self.lang
+        self.saves.data["language"] = self.lang_pref
         self.saves.save()
         self.tts.set_language(self.lang)
         if not self.headless:

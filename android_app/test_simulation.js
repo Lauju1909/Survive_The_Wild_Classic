@@ -68,3 +68,13 @@ const upd = require('./www/updater.js');
 assert(upd.isNewer('1.0.1', '1.0.0') === true);
 assert(upd.isNewer('1.0.0', '1.0.0') === false);
 assert(upd.extractApkAsset({ assets: [{ name: 'test.apk', browser_download_url: 'https://ex/a.apk' }] }) === 'https://ex/a.apk');
+
+// Auto system language detection check
+const { detectSystemLang, resolveLang } = require('./www/i18n.js');
+assert.strictEqual(detectSystemLang('de-DE'), 'de');
+assert.strictEqual(detectSystemLang('de-AT'), 'de');
+assert.strictEqual(detectSystemLang('en-US'), 'en');
+assert.strictEqual(detectSystemLang('fr-FR'), 'en');
+assert.strictEqual(resolveLang('auto', 'en-GB'), 'en');
+assert.strictEqual(resolveLang('auto', 'de-CH'), 'de');
+assert.strictEqual(resolveLang('de', 'en-US'), 'de');

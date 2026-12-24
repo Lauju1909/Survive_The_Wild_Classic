@@ -1,6 +1,6 @@
 /* Survive The Wild Classic - Android / TalkBack Controller */
 (function () {
-  const { t } = window.STW_I18N;
+  const { t, resolveLang } = window.STW_I18N;
   const { BOARD_SIZE, SurviveEngine } = window.STW_ENGINE;
   const { AriaQueue, AccessibleAudioEngine } = window.STW_AUDIO;
 
@@ -18,9 +18,13 @@
   function loadSave() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return Object.assign({ lang: "de", difficulty: "normal", music: true, highscores: [] }, JSON.parse(raw));
+      if (raw) {
+        const parsed = Object.assign({ langPref: "auto", difficulty: "normal", music: true, highscores: [] }, JSON.parse(raw));
+        parsed.lang = resolveLang(parsed.langPref === "auto" ? null : parsed.lang);
+        return parsed;
+      }
     } catch (_) {}
-    return { lang: "de", difficulty: "normal", music: true, highscores: [] };
+    return { langPref: "auto", lang: resolveLang("auto"), difficulty: "normal", music: true, highscores: [] };
   }
 
   function persist() {
@@ -312,10 +316,17 @@
     });
     document.getElementById("btn-lang").addEventListener("click", () => {
       state.lang = state.lang === "de" ? "en" : "de";
+      state.langPref = state.lang;
       persist();
       applyLang();
       audio.triggerFeedback("tap");
       say(t("langSwitched", state.lang));
+    });
+    window.addEventListener("languagechange", () => {
+      if (state.langPref === "auto") {
+        state.lang = resolveLang("auto");
+        applyLang();
+      }
     });
     document.getElementById("btn-music").addEventListener("click", () => {
       state.music = !state.music;

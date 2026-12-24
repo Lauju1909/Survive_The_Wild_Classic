@@ -423,7 +423,7 @@ class SaveManager:
 
     def _default(self) -> Dict[str, object]:
         return {
-            "language": "de",
+            "language": "auto",
             "difficulty": "normal",
             "music": True,
             "highscores": [],

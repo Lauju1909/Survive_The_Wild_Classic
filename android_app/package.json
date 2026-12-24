@@ -1,6 +1,6 @@
 {
   "name": "survive_the_wild_classic_android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Accessible bilingual (DE/EN) Survive The Wild Classic audio game for Android (TalkBack-optimized)",
   "main": "www/app.js",
   "scripts": {

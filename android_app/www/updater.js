@@ -1,6 +1,6 @@
 /* GitHub Releases Auto-Updater for Survive The Wild Classic (Android) */
 (function (root) {
-  const CURRENT_APP_VERSION = "1.0.0";
+  const CURRENT_APP_VERSION = "1.0.1";
   const REPO_SLUG = "Lauju1909/Survive_The_Wild_Classic";
 
   function parseVersion(v) {

@@ -69,6 +69,7 @@
     setAria("btn-lang", "btnLang");
     setAria("btn-stereo", "btnStereo");
     setAria("btn-music", "btnMusic");
+    setAria("btn-update", "btnUpdate");
     const langBtn = document.getElementById("btn-lang");
     if (langBtn) langBtn.textContent = lang === "de" ? "🇩🇪" : "🇬🇧";
   }
@@ -325,6 +326,35 @@
       say(t(state.music ? "musicOn" : "musicOff", state.lang));
     });
     document.getElementById("btn-stereo").addEventListener("click", runStereoTest);
+    document.getElementById("btn-update").addEventListener("click", async () => {
+      audio.triggerFeedback("tap");
+      say(t("updChecking", state.lang));
+      const res = await window.APP_UPDATER.checkForUpdate();
+      const panel = document.getElementById("info-panel");
+      if (panel) panel.hidden = false;
+      if (res.error) {
+        if (panel) panel.textContent = t("updError", state.lang);
+        say(t("updError", state.lang));
+      } else if (res.updateAvailable) {
+        const msg = t("updAvailable", state.lang, { version: res.version });
+        if (panel) {
+          panel.innerHTML = "";
+          const a = document.createElement("a");
+          a.href = res.downloadUrl;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.className = "menu-btn primary";
+          a.style.display = "block";
+          a.textContent = msg;
+          panel.appendChild(a);
+        }
+        say(msg);
+      } else {
+        const msg = t("updUpToDate", state.lang, { version: window.APP_UPDATER.CURRENT_APP_VERSION });
+        if (panel) panel.textContent = msg;
+        say(msg);
+      }
+    });
 
     document.getElementById("btn-back").addEventListener("click", stopToMenu);
     document.getElementById("btn-pause").addEventListener("click", () => {

@@ -4,6 +4,7 @@ const ASSETS = [
   "./index.html",
   "./style.css",
   "./i18n.js",
+  "./updater.js",
   "./game_engine.js",
   "./audio_engine.js",
   "./app.js",

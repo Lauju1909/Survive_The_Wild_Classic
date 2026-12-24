@@ -20,6 +20,7 @@ from core.audio import AudioManager
 from core.game_engine import BOARD_SIZE, GameEvent, SaveManager, SurviveGameEngine
 from core.i18n import t
 from core.tts import DesktopTTS
+from core.updater import check_for_updates, download_and_apply_update
 
 
 WINDOW_W = 920
@@ -49,6 +50,7 @@ class SurviveTheWildApp:
         self._speaker_phase = 0
         self._speaker_timer = 0.0
         self._last_result_new_best = False
+        self._pending_update: dict | None = None
 
         self.screen = None
         self.font_lg = None
@@ -79,6 +81,7 @@ class SurviveTheWildApp:
             ("highscores", t("menu_highscores", self.lang)),
             ("music", t("menu_music", self.lang, state=music_label)),
             ("language", t("menu_language", self.lang)),
+            ("update", t("menu_update", self.lang, version=__version__)),
             ("exit", t("menu_exit", self.lang)),
         ]
 
@@ -296,12 +299,29 @@ class SurviveTheWildApp:
                     )
                 elif action == "language":
                     self._toggle_language()
+                elif action == "update":
+                    self._run_update_check()
                 elif action == "exit":
                     self._say(t("goodbye", self.lang))
                     self.running = False
             elif key == pygame.K_ESCAPE:
                 self._say(t("goodbye", self.lang))
                 self.running = False
+
+        elif self.state == "update_confirm":
+            if key in (pygame.K_RETURN, pygame.K_SPACE) and self._pending_update:
+                ver = str(self._pending_update.get("version", ""))
+                self._say(t("upd_downloading", self.lang, version=ver))
+                ok, info = download_and_apply_update(
+                    str(self._pending_update["download_url"]),
+                    self._pending_update.get("sha256"),
+                )
+                self._pending_update = None
+                self.state = "tutorial"
+                self._say(t("upd_done", self.lang, path=info) if ok else t("upd_error", self.lang, err=info))
+            elif key == pygame.K_ESCAPE:
+                self._pending_update = None
+                self._enter_menu(announce_title=True)
 
         elif self.state in ("tutorial", "highscores", "gameover"):
             if key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
@@ -353,6 +373,20 @@ class SurviveTheWildApp:
             elif key == pygame.K_RIGHT:
                 self._handle_game_events(self.engine.move(1))
                 self._walk_cooldown = 0.14
+
+    def _run_update_check(self) -> None:
+        self._say(t("upd_checking", self.lang))
+        res = check_for_updates(__version__)
+        if res.get("error"):
+            self.state = "tutorial"
+            self._say(t("upd_error", self.lang, err=res["error"]))
+        elif res.get("update_available"):
+            self._pending_update = res
+            self.state = "update_confirm"
+            self._say(t("upd_available", self.lang, version=res["version"]))
+        else:
+            self.state = "tutorial"
+            self._say(t("upd_uptodate", self.lang, version=__version__))
 
     def _announce_highscores(self) -> None:
         scores = list(self.saves.data.get("highscores", []))

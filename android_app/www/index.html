@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070d0a">
+  <title>Survive The Wild Classic</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+  <div id="sr-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="app-header" role="banner">
+    <div>
+      <h1 id="hdr-title">Survive The Wild Classic</h1>
+      <span class="badge" id="hdr-badge">v1.0 • DE / EN</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="btn-stereo" tabindex="0" aria-label="Stereo-Kopfhörertest starten">🎧</button>
+      <button type="button" class="icon-btn" id="btn-music" tabindex="0" aria-label="Musik ein- oder ausschalten">🎵</button>
+      <button type="button" class="icon-btn" id="btn-lang" tabindex="0" aria-label="Sprache auf Englisch wechseln">🇩🇪</button>
+    </div>
+  </header>
+
+  <main id="view-menu" class="screen active" role="main">
+    <h2 id="menu-heading">Hauptmenü</h2>
+    <div class="menu-stack" role="list" aria-label="Spielmodi und Optionen">
+      <button type="button" class="menu-btn primary" id="btn-play-classic" tabindex="0">Klassik-Modus starten (5 Min. Original)</button>
+      <button type="button" class="menu-btn accent" id="btn-play-wilderness" tabindex="0">Wildnis-Modus starten (Gefahren & Goldkräuter)</button>
+      <button type="button" class="menu-btn" id="btn-difficulty" tabindex="0">Schwierigkeitsgrad: Normal</button>
+      <button type="button" class="menu-btn" id="btn-tutorial" tabindex="0">Anleitung anhören</button>
+      <button type="button" class="menu-btn" id="btn-highscores" tabindex="0">Bestenliste</button>
+    </div>
+    <section id="info-panel" class="info-panel" role="region" aria-live="polite" hidden></section>
+  </main>
+
+  <section id="view-game" class="screen" aria-label="Spielansicht" hidden>
+    <div class="game-top">
+      <button type="button" class="hud-btn" id="btn-back" tabindex="0">◀ Menü</button>
+      <div class="hud-metrics" role="status" aria-live="off">
+        <span id="hud-score">Punkte: 0</span>
+        <span id="hud-health">Gesundheit: 100%</span>
+        <span id="hud-time">Zeit: 05:00</span>
+      </div>
+      <button type="button" class="hud-btn" id="btn-pause" tabindex="0">Pause</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="trail-canvas" width="640" height="120" aria-hidden="true"></canvas>
+      <div id="status-banner" class="status-banner" role="status">Kopfhörer empfohlen für 3D-Stereo!</div>
+    </div>
+
+    <!-- Großes 5-Tasten-Touchpad für blinde Spieler + TalkBack -->
+    <div class="touch-grid" role="group" aria-label="Spielsteuerung">
+      <button type="button" class="pad-btn pad-jump" id="btn-jump" tabindex="0" aria-label="Springen">▲ Springen</button>
+      <div class="pad-row">
+        <button type="button" class="pad-btn pad-dir" id="btn-left" tabindex="0" aria-label="Links gehen">◀ Links</button>
+        <button type="button" class="pad-btn pad-eat" id="btn-eat" tabindex="0" aria-label="Pflanze essen (+5 Gesundheit)">🌿 Essen</button>
+        <button type="button" class="pad-btn pad-dir" id="btn-right" tabindex="0" aria-label="Rechts gehen">Rechts ▶</button>
+      </div>
+      <div class="pad-row">
+        <button type="button" class="pad-btn pad-sub" id="btn-sprint-left" tabindex="0" aria-label="Links sprinten">⏪ Sprint L</button>
+        <button type="button" class="pad-btn pad-sub" id="btn-hint" tabindex="0" aria-label="Richtungshinweis zur nächsten Pflanze">🧭 Hinweis</button>
+        <button type="button" class="pad-btn pad-sub" id="btn-sprint-right" tabindex="0" aria-label="Rechts sprinten">Sprint R ⏩</button>
+      </div>
+      <button type="button" class="pad-btn pad-status" id="btn-status" tabindex="0" aria-label="Status ansagen (Punkte, Gesundheit, Zeit)">🔊 Status ansagen</button>
+    </div>
+  </section>
+
+  <script src="i18n.js"></script>
+  <script src="game_engine.js"></script>
+  <script src="audio_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

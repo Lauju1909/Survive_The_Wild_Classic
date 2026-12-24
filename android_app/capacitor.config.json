@@ -1,0 +1,8 @@
+{
+  "appId": "de.lauri.survivethewildclassic",
+  "appName": "Survive The Wild Classic",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

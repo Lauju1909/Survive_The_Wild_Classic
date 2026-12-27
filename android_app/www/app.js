@@ -368,6 +368,51 @@
     });
 
     document.getElementById("btn-back").addEventListener("click", stopToMenu);
+    const btnReportBug = document.getElementById("btn-report-bug");
+    if (btnReportBug) {
+      btnReportBug.addEventListener("click", async () => {
+        audio.triggerFeedback("tap");
+        const panel = document.getElementById("info-panel");
+        if (!panel) return;
+        panel.hidden = false;
+        panel.innerHTML = `
+          <h3>Fehler / Feedback melden (ohne Anmeldung)</h3>
+          <label for="bug-text" style="display:block;margin-bottom:0.4rem;">Was ist passiert oder was kann besser werden?</label>
+          <textarea id="bug-text" rows="3" style="width:100%;padding:0.5rem;" placeholder="Kurze Beschreibung..."></textarea>
+          <button type="button" id="btn-send-bug" class="menu-btn primary" style="margin-top:0.5rem;">Bericht direkt an Laujus Server senden</button>
+        `;
+        const sendBtn = document.getElementById("btn-send-bug");
+        const txt = document.getElementById("bug-text");
+        if (txt) txt.focus();
+        if (sendBtn) {
+          sendBtn.addEventListener("click", async () => {
+            const msg = (txt ? txt.value : "").trim();
+            if (!msg) { say("Bitte zuerst eine Beschreibung eingeben."); return; }
+            sendBtn.disabled = true;
+            try {
+              const r = await fetch("https://lauju.185-133-50-189.sslip.io/api/feedback", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  app: "survive-the-wild",
+                  type: "bug_report",
+                  title: "Survive The Wild Fehlerbericht",
+                  message: msg,
+                  platform: "android",
+                  version: (window.APP_UPDATER && window.APP_UPDATER.CURRENT_APP_VERSION) || "1.0"
+                })
+              });
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              panel.textContent = "Danke! Dein Fehlerbericht wurde direkt auf Laujus Server gespeichert.";
+              say("Danke! Dein Fehlerbericht wurde gesendet.");
+            } catch (_) {
+              sendBtn.disabled = false;
+              say("Senden fehlgeschlagen – bitte Internetverbindung prüfen.");
+            }
+          });
+        }
+      });
+    }
     document.getElementById("btn-pause").addEventListener("click", () => {
       if (!engine) return;
       const p = engine.togglePause();
